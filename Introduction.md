@@ -276,8 +276,10 @@ The final function to generate achievement data is the `response_gen` function. 
 Notice that `d_par` takes a list. These are the deviations from the item difficulty (b\_par) mean for partial credit items.
 
 ``` r
-item_responses <- response_gen(subject = subj_booklets$subject, item = subj_booklets$item, theta = backgroud_q$theta, 
-                               b_par = item_pool$b, a_par = item_pool$a, c_par = item_pool$c, d_par = list(item_pool$d1, item_pool$d2))
+item_responses <- response_gen(subject = subj_booklets$subject, item = subj_booklets$item, 
+                                 theta = backgroud_q$theta, b_par = item_pool$b, 
+                                 a_par = item_pool$a, c_par = item_pool$c, 
+                                 d_par = list(item_pool$d1, item_pool$d2))
 str(item_responses)
 ```
 
