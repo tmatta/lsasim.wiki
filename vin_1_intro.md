@@ -16,7 +16,8 @@ The function `questionnaire_gen` generates correlated ordinal and continuous dat
 The arguments `c_mean` and `c_sd` are scaling parameters for continuous variables and will be addressed in future tutorials. If the logical argument `theta` is `TRUE` then the first continuous variable generated will be labeled 'theta'.
 
 ``` r
-backgroud_q <- questionnaire_gen(n_obs, cat_prop, cor_matrix, c_mean = NULL, c_sd = NULL, theta = FALSE)
+backgroud_q <- questionnaire_gen(n_obs, cat_prop, cor_matrix, c_mean = NULL, 
+                                   c_sd = NULL, theta = FALSE)
 ```
 
 ### The `proportion_gen` function
@@ -104,7 +105,8 @@ Now that we have `cat_pr` and `cor_mat` specified, all that is left is to specif
 
 ``` r
 nn <- 100
-backgroud_q <- questionnaire_gen(n_obs = nn, cat_prop = cat_pr, cor_matrix = cor_mat, theta = TRUE)
+backgroud_q <- questionnaire_gen(n_obs = nn, cat_prop = cat_pr, 
+                                   cor_matrix = cor_mat, theta = TRUE)
 str(backgroud_q)
 ```
 
@@ -134,7 +136,9 @@ The function `item_gen` is a flexible tool for generating item parameters from a
 The arguments `n_2pl` and `n_3pl` specify how many of each item type are to be generated. For this example, we will generate ten 2PL items and 20 3PL items. The argument `thresholds` specifies how many thresholds in the 2PL. Because `thresholds = 2`, we have specified those 10 2PL items to come from a generalized partial credit model with 2 thresholds. Finally, the arguments `b_bounds`, `a_bounds` and `c_bounds` specify the bounds of the b, a, and c parameters, respectively. Not that `c_bounds` are only applied to the 20 3PL items.
 
 ``` r
-item_pool <- item_gen(n_2pl = 10, n_3pl = 20, thresholds = 2, b_bounds = c(-2, 2), a_bounds = c(.75, 1.25), c_bounds = c(0, .25))
+item_pool <- item_gen(n_2pl = 10, n_3pl = 20, thresholds = 2, 
+                        b_bounds = c(-2, 2), a_bounds = c(.75, 1.25), 
+                        c_bounds = c(0, .25))
 print(item_pool)
 ```
 
