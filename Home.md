@@ -8,7 +8,7 @@ Developers can (soon) stay up-to-date with development and see what is in the pi
 
 ### Users 
 
-* Vignettes 
+* [Vignettes](https://github.com/tmatta/lsasim/wiki/Vignettes)
 
 ### Developers 
 
