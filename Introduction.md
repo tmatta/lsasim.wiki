@@ -4,8 +4,8 @@ This vignette is a three-part introductory walk-though that illustrates a potent
 2.  Generating achievement data
 3.  Combining background questionnaire data with achievement data
 
-\#\# Generating background questionnaire data
----------------------------------------------
+Generating background questionnaire data
+----------------------------------------
 
 The function `questionnaire_gen` generates correlated ordinal and continuous data which resembles background questionnaire data. The required arguments are
 
@@ -124,8 +124,8 @@ str(backgroud_q)
     ##  $ q9     : Factor w/ 5 levels "1","2","3","4",..: 3 1 2 1 1 2 2 4 1 2 ...
     ##  $ q10    : Factor w/ 4 levels "1","2","3","4": 2 2 4 2 2 2 2 3 2 2 ...
 
-\#\# Achievement data
----------------------
+Achievement data
+----------------
 
 The `lsasim` package comes with five functions to help generate so-called achievement data.
 
@@ -316,8 +316,8 @@ str(item_responses)
     ##  $ i030   : num  NA NA NA NA NA 0 NA NA 0 0 ...
     ##  $ subject: int  1 2 3 4 5 6 7 8 9 10 ...
 
-\#\# Combine Survey data and Cognitive data
--------------------------------------------
+Combine survey data and cognitive data
+--------------------------------------
 
 Finally, we use the `merge` function to combine `backgroud_q` and `item_responses` into a single data frame.
 
