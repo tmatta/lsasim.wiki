@@ -1,7 +1,7 @@
 The `item_gen` function
 -----------------------
 
-The function `item_gen` is a flexible tool for generating item parameters from a range of items response models.
+The function `item_gen` facilitates the generation of item parameters from a range of items response models.
 
 ``` r
 lsasim::item_gen(n_1pl = NULL, n_2pl = NULL, n_3pl = NULL, thresholds = 1,
@@ -23,12 +23,14 @@ I <- 30
 ### Dichotomous IRT models
 
 Dichotomous IRT models (i.e., 1PL, 2PL, or 3PL) can be expressed by the equation
+
 $$
 p(y\_{ij} = 1 | \\theta\_{j}) = c\_{i} + (1 - c\_{i}) 
   \\frac{\\text{exp} \\left\[ a\_{i} (\\theta\_{j} - b\_{i}) \\right\]} 
        {1 + \\text{exp} \\left\[ a\_{i} (\\theta\_{j} - b\_{i})  \\right\]}
 $$
- where *y*<sub>*i**j*</sub> is the response to item *i* by respondent *j*, *θ*<sub>*j*</sub> is the so-called for respondent *j*, and *b*<sub>*i*</sub>, *a*<sub>*i*</sub>, and *c*<sub>*i*</sub>, are the difficulty, discrimination, and pseudo-guessing parameters, respectively, for item *i*.
+
+where *y*<sub>*i**j*</sub> is the response to item *i* by respondent *j*, *θ*<sub>*j*</sub> is the so-called for respondent *j*, and *b*<sub>*i*</sub>, *a*<sub>*i*</sub>, and *c*<sub>*i*</sub>, are the difficulty, discrimination, and pseudo-guessing parameters, respectively, for item *i*.
 
 For a set of dichotomous items, `lsasim::item_gen` returns an *I* × 6 data frame. The first column in the data frame is labeled `item` and denotes the item ID. Columns two through four, labeled `b`, `a`, and `c`, are the item parameters for the item difficulty, discrimination, and pseudo-guessing, respectively. The fifth column, labeled `k`, indicates the number of thresholds for each item. The sixth column, labeled `p`, indicates weather the item is from a 1PL, 2PL, or 3PL model.
 
@@ -65,7 +67,8 @@ The 30 generated `b` parameters of `gen1PL` range between -1.92 and 1.89, within
 To generate item parameters from a 2PL model, we specify `n_2pl`, the number of two-parameter items, and the bounds for the *b* and *a* parameters. Below we generate item parameters for `n_2pl = I` 2PL items. The bounds of the *b* parameter are again constrained to `b_bounds = (-2, 2)` and the bounds of the *a* parameter are constrained to `a_bounds = c(0.75, 1.25)`.
 
 ``` r
-gen2PL <- lsasim::item_gen(n_2pl = I, b_bounds = c(-2, 2), a_bounds = c(0.75, 1.25))
+gen2PL <- lsasim::item_gen(n_2pl = I, b_bounds = c(-2, 2), 
+                           a_bounds = c(0.75, 1.25))
 ```
 
 Printing the first 6 rows of `gen2PL`, we can see that the `b` and `a` parameters have been generated while the the `c` parameters were fixed to 0. Column `k` indicates the items are dichotomous (1 threshold) and column `p` indicates the items are from a 2PL generating model.
@@ -82,17 +85,16 @@ head(gen2PL)
     ## 5    5  0.41 0.79 0 1 2
     ## 6    6 -1.05 0.87 0 1 2
 
-The 30 generated `b` parameters of `gen2PL` range between -1.92 and 1.9, within the bounds set by `b_bounds`. %ROUNDED PARMS TO .00
-
-------------------------------------------------------------------------
+The 30 generated `b` parameters of `gen2PL` range between -1.92 and 1.90, within the bounds set by `b_bounds`.
+--------------------------------------------------------------------------------------------------------------
 
 #### 3PL Items
 
 To generate item parameters from a 3PL model, we specify `n_3pl`, the number of three-parameter items, and the bounds for the *b*, *a*, and *c* parameters. Below we generate item parameters for `n_3pl = I` 3PL items. The bounds of the *b* *a* parameters are again constrained to `b_bounds = (-2, 2)` and `a_bounds = c(0.75, 1.25)`. The bounds of the *c* parameter are set to `c_bounds = c(0, .25)`.
 
 ``` r
-gen3PL <- lsasim::item_gen(n_3pl = I, b_bounds = c(-2, 2), a_bounds = c(.75, 1.25), 
-                           c_bounds = c(0, .25))
+gen3PL <- lsasim::item_gen(n_3pl = I, b_bounds = c(-2, 2), 
+                           a_bounds = c(.75, 1.25), c_bounds = c(0, .25))
 ```
 
 Printing the first 6 rows of `gen2PL`, we can see that the `b`, `a`, and `c` parameters have been generated. Column `k` indicates the items are dichotomous (1 threshold) and column `p` indicates the items are from a 3PL generating model.
@@ -129,7 +131,8 @@ $$
 p(y\_{ij} = k | \\theta\_{j}) = \\frac{\\text{exp} \\left\[ \\sum\_{u = 1}^{k} a\_{i} (\\theta\_{j} - b\_{i} + d\_{iu}) \\right\]} 
                                   {\\sum\_{v = 1}^{K\_{i}} \\text{exp} \\left\[ \\sum\_{u = 1}^{v} a\_{i} (\\theta\_{j} - b\_{i} + d\_{iu}) \\right\]} 
 $$
- where *k* is the response on item *i* by respondent *j* and *K*<sub>*i*</sub> is the maximum score on item *i*. The parameter *b*<sub>*i*</sub> is the average difficulty for item *i* and *d*<sub>*i**u*</sub> is the threshold parameter between scores *u* and *u* − 1 for item *i*.
+
+where *k* is the response on item *i* by respondent *j* and *K*<sub>*i*</sub> is the maximum score on item *i*. The parameter *b*<sub>*i*</sub> is the average difficulty for item *i* and *d*<sub>*i**u*</sub> is the threshold parameter between scores *u* and *u* − 1 for item *i*.
 
 For a set of partial credit items, `lsasim::item_gen` returns an *I* × *Q* data frame where *Q* = 6 + *K*<sub>*i*</sub> − 1. That is, six of the *P* columns are the same as the columns from the dichotomous item data frame. The *K*<sub>*i*</sub> − 1 new columns are the values of the item thresholds such that an item with *K*<sub>*i*</sub> = 3 has two additional columns, `d1` and `d2`. To arrive at the difficulty at the first response thresholds, compute `b + d1`, and `b + d2` to compute the difficulty at the second threshold.
 
@@ -166,7 +169,8 @@ The 30 generated `b` parameters of `genPC` range between -1.34 and 1.23, within 
 To generate item parameters from a generalized partial credit model, we specify `n_2pl`, the number of two-parameter items, `thresholds`, `b_bounds`, and `a_bounds`. Below we generate `n_2pl = I` 2PL item parameters, each with `thresholds = 2` thresholds. The bounds of the *b* and *a* parameters are constrained to `b_bounds = (-2, 2)`, and `a_bounds = (.75, 1.25)`.
 
 ``` r
-genGPC <- lsasim::item_gen(n_2pl = I, thresholds = 2, b_bounds = c(-2, 2), a_bounds = c(.75, 1.25))
+genGPC <- lsasim::item_gen(n_2pl = I, thresholds = 2, b_bounds = c(-2, 2), 
+                           a_bounds = c(.75, 1.25))
 ```
 
 Printing the first 6 rows of `genGPC`, we can see that the `b`, `d1`, `d2`, and `a` parameters have been generated while `c` is fixed to 0. Column `k` indicates the items have two thresholds and column `p` indicates the items are from a 2PL generating model.
@@ -202,7 +206,8 @@ I <- 20
 To generate item parameters from a 1PL and partial credit model, we specify a length-2 vector for both `n_1pl` and `thresholds`. The `b_bounds` remains as it has, and will be used to draw item parameters for both item types. Below we specify `n_1pl = c(I/2, I/2)` and `thresholds = c(1, 2)`. Under this specification, `n_1pl[1]` corresponds to `thresholds[1]` and `n_1pl[2]` corresponds to `thresholds[2]`. Thus, we will generate 10 1PL items and 10 partial credit items. The single `b_bounds = (-2, 2)` indicates that all *b* parameters will be drawn from the same uniform distribution.
 
 ``` r
-gen1PL_PC <- lsasim::item_gen(n_1pl = c(I/2, I/2), thresholds = c(1, 2), b_bounds = c(-2, 2))
+gen1PL_PC <- lsasim::item_gen(n_1pl = c(I/2, I/2), thresholds = c(1, 2), 
+                              b_bounds = c(-2, 2))
 ```
 
 Printing all 20 rows of `gen1PL_PC`, we can see that the `b` parameter has been generated for all items and `d1` and `d2` parameters have been generated for the last 10 items. Furthermore, `k` = 1 for the first 10 items and `k` = 2 for the last 10 items.
@@ -242,8 +247,9 @@ The 20 generated `b` parameters of `gen1PL_PC` range between -1.76 and 2.00, wit
 To generate item parameters from a 3PL and generalized partial credit model, we specify a `n_2pl`, `n_3pl` and `thresholds` as well as `b_bounds`, `a_bounds`, and `c_bounds`. Below we specify `n_2pl = I/2`, `n_3pl = I/2` and `thresholds = 2`. Under this specification, `thresholds` does not require a vector as any `n_3pl` is contained to have `thresholds = 1`. Thus, `n_2pl = 2` corresponds to `thresholds = 2`. Furthermore, `b_bounds = (-2, 2)` and `a_bounds = c(.75, 1.25)` will be used to generate item parameters for both models. However, `c_bounds = c(0, 0.25)` will only generate *c* parameters for those `n_3pl = I/2` items.
 
 ``` r
-gen3PL_GPC <- item_gen(n_2pl = I/2, n_3pl = I/2, thresholds = 2, b_bounds = c(-2, 2), 
-                       a_bounds = c(.75, 1.25), c_bounds = c(0, 0.25))
+gen3PL_GPC <- lsasim::item_gen(n_2pl = I/2, n_3pl = I/2, thresholds = 2,  
+                               b_bounds = c(-2, 2), a_bounds = c(.75, 1.25), 
+                               c_bounds = c(0, 0.25))
 ```
 
 Printing all 20 rows of `gen3PL_GPC`, we can see that the `b` and `a` parameters have been generated for all items, the `d1` and `d2` parameters have been generated for the first 10 items, and the `c` parameter has been generated for the last 10 items. Furthermore, `k` = 2 and `p` = 2 for the first 10 items and `k` = 1 and `p` = 3 for the last 10 items.
@@ -290,9 +296,12 @@ Finally, we generate 20 items from four different models.
 The first aspect of the function below to note is the vector of thresholds, `thresholds = c(1, 2, 3)`. This dictates that both `n_1pl` and `n_2pl` must also be length-3 vectors. The argument `n_1pl = c(I/4, 0, I/4)` specified `I/4` 1PL items, zero two-threshold partial credit items, and `I/4` three-threshold partial credit items. Similarly, the argument `n_2pl = c(0,  I/4, 0)` specifies zero 2PL items, `I/4` two-threshold generalized partial credit items, and zero three-threshold generalized partial credit items. As mentioned above, `n_3pl` does not require a vector as 3PL items are constrained to one threshold. Thus, `n_3pl = I/4` indicates `i/4` 3PL items. The *b* parameters for all items will be generated from `b_bounds = c(-2, 2)`, the *a* parameters for the generalized partial credit items and 3PL items will be generated from `a_bounds = c(0.75, 1.25)` and the *c* parameters for the 3PL items will be generated from `c_bounds = c(0, 0.25)`.
 
 ``` r
-gen1PL_3PL_PC_GPC <- lsasim::item_gen(n_1pl = c(I/4, 0, I/4), n_2pl = c(0, I/4, 0), n_3pl = I/4, 
-                                      thresholds = c(1, 2, 3), b_bounds = c(-2, 2), 
-                                      a_bounds = c(0.75, 1.25), c_bounds = c(0, 0.25))
+gen1PL_3PL_PC_GPC <- lsasim::item_gen(n_1pl = c(I/4, 0, I/4), 
+                                      n_2pl = c(0, I/4, 0), n_3pl = I/4,
+                                      thresholds = c(1, 2, 3), 
+                                      b_bounds = c(-2, 2), 
+                                      a_bounds = c(0.75, 1.25), 
+                                      c_bounds = c(0, 0.25))
 ```
 
 Printing all 20 rows of `gen1PL_3PL_PC_GPC`, we can use the that the `k` and `p` values to identify which items correspond to which models.
