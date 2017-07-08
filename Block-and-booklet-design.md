@@ -3,7 +3,8 @@
 The function `block_design` facilitates the determination of the number of blocks and the assignment of items to those blocks with two required arguments and one optional argument.
 
 ``` r
-lsasim::block_design(n_blocks = NULL, item_parameters, item_block_matrix = NULL)
+lsasim::block_design(n_blocks = NULL, item_parameters, 
+  item_block_matrix = NULL)
 ```
 
 The `n_blocks` argument specifies the number of blocks while the `item_parameters` argument takes a data frame of item parameters. The `item_block_matrix` argument takes an \(I \times K\) indicator matrix where \(K\) is the number of blocks and \(I\) is the number of items. For the following examples, we will be generating \(I = 15\) items from a <generalized partial credit> model and \(K = 4\) blocks.
@@ -11,7 +12,8 @@ The `n_blocks` argument specifies the number of blocks while the `item_parameter
 ``` r
 I <- 15
 K <- 4
-item_pool <- lsasim::item_gen(n_2pl = I, thresholds = 2, b_bounds = c(-2, 2), a_bounds = c(.75, 1.25))
+item_pool <- lsasim::item_gen(n_2pl = I, thresholds = 2, b_bounds = c(-2, 2), 
+  a_bounds = c(.75, 1.25))
 ```
 
 #### Default item allocation
@@ -19,7 +21,8 @@ item_pool <- lsasim::item_gen(n_2pl = I, thresholds = 2, b_bounds = c(-2, 2), a_
 When the item-block indicator matrix is omitted, the `item_gen` function allocates items to blocks using a default spiraling design. For \(1, 2, ..., K\) blocks, the first item is assigned to block 1, the second item is assigned to the block 2, and the \(K\)th item is assigned to block \(K\). The process is continued such that item \(K+1\) is assigned to block 1, item \(K+2\) is assigned to block 2 and item \(K+K\) is assigned to block \(K\) until all items are assigned to a block.
 
 ``` r
-block_ex1 <- lsasim::block_design(n_blocks = K, item_parameters = item_pool, item_block_matrix = NULL)
+block_ex1 <- lsasim::block_design(n_blocks = K, item_parameters = item_pool, 
+  item_block_matrix = NULL)
 print(block_ex1)
 ```
 
@@ -82,7 +85,8 @@ i_b_design <- matrix(c(0, 1, 0, 0,
                        0, 0, 0, 1,
                        1, 0, 0, 0), nrow = I, ncol = K, byrow = T)
 
-block_ex2 <- lsasim::block_design(n_blocks = K, item_parameters = item_pool, item_block_matrix = i_b_design)
+block_ex2 <- lsasim::block_design(n_blocks = K, item_parameters = item_pool, 
+                                  item_block_matrix = i_b_design)
 ```
 
 Now, block 1 includes items 7, 8, and 15, the row numbers with a 1 for column 1 in `i_b_design`.
@@ -172,7 +176,7 @@ lsasim::booklet_design(item_block_assignment = block_ex3$block_assignment)
 
 ``` r
 book_ex3 <- lsasim::booklet_design(item_block_assignment = block_ex3$block_assignment,
-                           book_design = matrix(1))
+                                   book_design = matrix(1))
 print(book_ex3)
 ```
 
@@ -199,7 +203,7 @@ Creating two booklets, each containing one of two item blocks requires a size-2 
 block_ex4 <- lsasim::block_design(n_blocks = 2, item_parameters = item_pool)
 
 book_ex4 <- booklet_design(item_block_assignment = block_ex4$block_assignment,
-                                   book_design = diag(1, 2))
+                           book_design = diag(1, 2))
 print(book_ex4)
 ```
 

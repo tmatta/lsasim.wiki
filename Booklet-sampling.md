@@ -3,10 +3,11 @@ The function `booklet_sample` facilitates the distribution of test booklets to e
 The default sampling scheme makes all books equally likely but the optional argument `book_prob` takes a vector of probabilities to make some books more or less likely to be administered. The logical argument `resample` will resample booklets until the difference in booklets sampled is less than `e` or the booklets have been resampled `iter` times. The resampling functionality may be useful when `n_subj` is small and only one dataset is being generated.
 
 ``` r
-lsasim::booklet_sample(n_subj, book_item_design, book_prob = NULL, resample = FALSE, e = 0.1, iter = 20)
+lsasim::booklet_sample(n_subj, book_item_design, book_prob = NULL, 
+                       resample = FALSE, e = 0.1, iter = 20)
 ```
 
-For the following examples, we will be generating 15 items from a generalized partial credit model model across 4 blocks. And we administer the four books to 100 examinees. The `item_pool` function was described here and the `block_design` and `booklet_design` functions were described [here](https://github.com/tmatta/lsasim/wiki/Block-design).
+For the following examples, we will be generating 15 items from a generalized partial credit model model across 4 blocks. And we administer the four books to 100 examinees. The `item_pool` function was described [here](https://github.com/tmatta/lsasim/wiki/Item-parameter-generation) and the `block_design` and `booklet_design` functions were described [here](https://github.com/tmatta/lsasim/wiki/Block-and-booklet-design).
 
 ``` r
 item_pool <- item_gen(n_2pl = 15, thresholds = 2, b_bounds = c(-2, 2), a_bounds = c(.75, 1.25))
@@ -62,7 +63,8 @@ prop.table(table(book_admin[!duplicated(book_admin$subject), "book"]))
 To assign sampling weights to the booklets, we must specify a vector of weights using the `book_prob` arguement. The length of the vector must be equal to the number of books and the sum of the vector must equal 1.
 
 ``` r
-book_admin2 <- booklet_sample(n_subj = 100, book_item_design = book_ex, book_prob = c(.1, .1, .1, .7))
+book_admin2 <- booklet_sample(n_subj = 100, book_item_design = book_ex, 
+                              book_prob = c(.1, .1, .1, .7))
 
 prop.table(table(book_admin2[!duplicated(book_admin2$subject), "book"]))
 ```
