@@ -10,9 +10,13 @@ lsasim::booklet_sample(n_subj, book_item_design, book_prob = NULL,
 For the following examples, we will be generating 15 items from a generalized partial credit model model across 4 blocks. And we administer the four books to 100 examinees. The `item_pool` function was described [here](https://github.com/tmatta/lsasim/wiki/Item-parameter-generation) and the `block_design` and `booklet_design` functions were described [here](https://github.com/tmatta/lsasim/wiki/Block-and-booklet-design).
 
 ``` r
-item_pool <- item_gen(n_2pl = 15, thresholds = 2, b_bounds = c(-2, 2), a_bounds = c(.75, 1.25))
-block_ex <- block_design(n_blocks = 4, item_parameters = item_pool, item_block_matrix = NULL)
+item_pool <- item_gen(n_2pl = 15, thresholds = 2, b_bounds = c(-2, 2), 
+                      a_bounds = c(.75, 1.25))
+
+block_ex <- block_design(n_blocks = 4, item_parameters = item_pool)
+
 book_ex <- booklet_design(item_block_assignment = block_ex$block_assignment)
+
 print(book_ex)
 ```
 
