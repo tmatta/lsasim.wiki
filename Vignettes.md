@@ -3,4 +3,6 @@
 
 [Item parameter generation](https://github.com/tmatta/lsasim/wiki/Item-parameter-generation)
 
-[Block design](https://github.com/tmatta/lsasim/wiki/Block-design)
+[Block and booklet design](https://github.com/tmatta/lsasim/wiki/Block-and-booklet-design)
+
+[Booklet sampling](https://github.com/tmatta/lsasim/wiki/Booklet-sampling)
