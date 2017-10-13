@@ -6,7 +6,7 @@ We tested the following conditions:
 
 1. Item parameter recovery: unrotated booklet design
 
-    * [One booklet, single format: 1PL items](https://github.com/tmatta/lsasim/wiki/One-booklet-1PL-items)
+    * [One booklet, single format: 1PL items](https://github.com/tmatta/lsasim/wiki/One-booklet,-1PL-items)
     * [One booklet, single format: 2PL items](https://github.com/tmatta/lsasim/wiki/One-booklet-2PL-items)
     * [One booklet, single format: 3PL items](https://github.com/tmatta/lsasim/wiki/One-booklet-3PL-items)
     * [One booklet, single format: PC items](https://github.com/tmatta/lsasim/wiki/One-booklet-PC-items)
