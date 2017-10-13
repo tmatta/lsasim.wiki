@@ -6,13 +6,13 @@ We tested the following conditions:
 
 1. Item parameter recovery: unrotated booklet design
 
-    * One booklet, single format: 1PL items
-    * One booklet, single format: 2PL items
-    * One booklet, single format: 3PL items
-    * One booklet, single format: PC items
-    * One booklet, single format: GPC items
-    * One booklet, mixed formats: 1PL and PC items
-    * One booklet, mixed formats: 2PL and GPC items
+    * [One booklet, single format: 1PL items](https://github.com/tmatta/lsasim/wiki/One-booklet-1PL-items)
+    * [One booklet, single format: 2PL items](https://github.com/tmatta/lsasim/wiki/One-booklet-2PL-items)
+    * [One booklet, single format: 3PL items](https://github.com/tmatta/lsasim/wiki/One-booklet-3PL-items)
+    * [One booklet, single format: PC items](https://github.com/tmatta/lsasim/wiki/One-booklet-PC-items)
+    * [One booklet, single format: GPC items](https://github.com/tmatta/lsasim/wiki/One-booklet-GPC-items)
+    * [One booklet, mixed formats: 1PL and PC items](https://github.com/tmatta/lsasim/wiki/One-booklet-1PL-and-PC-items)
+    * [One booklet, mixed formats: 2PL and GPC items](https://github.com/tmatta/lsasim/wiki/One-booklet-2PL-and-GPC-items)
 
 2. Item parameter recovery: rotated booklet design
 
