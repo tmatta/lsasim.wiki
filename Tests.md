@@ -23,7 +23,7 @@ We tested the following conditions:
     * [Multiple booklets, single format: GPC items](https://github.com/tmatta/lsasim/wiki/Multiple-booklets-GPC-items)
     * [Multiple booklets, mixed formats: 1PL and PC items](https://github.com/tmatta/lsasim/wiki/Multiple-booklets-1PL-and-PC-items)
     * [Multiple booklets, mixed formats: 2PL and GPC items](https://github.com/tmatta/lsasim/wiki/Multiple-booklets-2PL-and-GPC-items)
-    * [PISA 2012 mathematics items]
+    * [PISA 2012 mathematics items](https://github.com/tmatta/lsasim/wiki/PISA-2012-mathematics-itemss)
 
 3. Latent trait recovery: group differences
 
