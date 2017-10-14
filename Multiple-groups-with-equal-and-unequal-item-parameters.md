@@ -15,9 +15,7 @@ set.seed(1407)
 
 ### Generating multiple groups
 
-As mentioned above, we will be generating item responses for two different populations. In an international large-scale assessment setting like PISA, this would be akin to generating item responses for two countries. The figure below illustrates the differences in the latent trait distributions for the two hypothetical countries. These population parameters indicate that, on average, country 2 scores higher than country 1 and that scores are less variable for country 2 compared to country 1.
-
-![](/home/tyler/Dropbox/r_packages/lsasim_wiki/Multiple-groups-with-equal-and-unequal-item-parameters_files/figure-markdown_github/unnamed-chunk-2-1.png)
+As mentioned above, we will be generating item responses for two different populations. In an international large-scale assessment setting like PISA, this would be akin to generating item responses for two countries.
 
 We generate 5000 \(\theta\)s from each of the two country's population parameters separately.
 
