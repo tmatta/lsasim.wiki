@@ -2,16 +2,16 @@
 
 We examined known group differences against estimated group differences under the following conditions: 2 (IRT models) x 2 (IRT R packages) x 3 (sample sizes).
 
-The generating parameters used in this simulation are saved in the `lsasim` package. The package itself contains three datasets to aid in the generation of item responses from the mathematics portion of the PISA 2012 "standard" test booklets. We selected four background varaibles from Attitude towards school: Learning outcomes (ATSCHL) scale (ST88Q01, ST88Q02, ST88Q03, ST88Q04) to identify group differences and the corresponding latent trait (PV1MATH).
+The generating parameters used in this simulation were saved at `lsasim` package which contains three datasets to aid in the generation of item responses from the mathematics portion of the PISA 2012 "standard" test booklets. We selected four background varaibles from Attitude towards school: Learning activities (ATTLNACT) scale (ST89Q02, ST89Q03, ST89Q04, ST89Q05) to identify group differences and the corresponding latent trait (PVMATH).
 
 ------------------------------------------------------------------------
 
-Attitude towards school: Learning outcomes (ATSCHL) scale: Thinking about what you have learned at school: to what extent do you agree with the following statements?
+Attitude towards school: Learning activities (ATTLNACT) scale: Thinking about your school: to what extent do you agree with the following statements?
 
--   ST88Q01 a) School has done little to prepare me for adult life when I leave school
--   ST88Q02 b) School has been a waste of time
--   ST88Q03 c) School has helped give me confidence to make decisions
--   ST88Q04 d) School has taught me things which could be useful in a job
+-   ST89Q02 a) Trying hard at school will help me get a good job
+-   ST89Q03 b) Trying hard at school will help me get into a good <college>
+-   ST89Q04 c) I enjoy receiving good <grade>
+-   ST89Q05 d) Trying hard at school is important
 
     -   1 Strongly agree
     -   2 Agree
@@ -79,22 +79,22 @@ results <- NULL
 #==============================================================================#
 # Background questionnaire selection
 #==============================================================================#
-# extract items from ST88 scale (ST88Q01, ST88Q02, ST88Q03, ST88Q04) and PV1MATH
-pisa2012_cat_prop <- lsasim::pisa2012_q_marginal[c(11:14,19)]
+# extract items from ST89 scale (ST89Q02, ST89Q03, ST89Q04, ST89Q05) and PV1MATH
+pisa2012_cat_prop <- lsasim::pisa2012_q_marginal[c(15:18,19)]
 print(pisa2012_cat_prop)
 ```
 
-    ## $ST88Q01
-    ## [1] 0.065 0.311 0.790 1.000
+    ## $ST89Q02
+    ## [1] 0.433 0.908 0.988 1.000
     ## 
-    ## $ST88Q02
-    ## [1] 0.029 0.102 0.548 1.000
+    ## $ST89Q03
+    ## [1] 0.544 0.891 0.973 1.000
     ## 
-    ## $ST88Q03
-    ## [1] 0.197 0.752 0.945 1.000
+    ## $ST89Q04
+    ## [1] 0.735 0.981 0.995 1.000
     ## 
-    ## $ST88Q04
-    ## [1] 0.452 0.895 0.974 1.000
+    ## $ST89Q05
+    ## [1] 0.437 0.935 0.988 1.000
     ## 
     ## $PV1MATH
     ## [1] 1
@@ -102,16 +102,16 @@ print(pisa2012_cat_prop)
  
 
 ``` r
-pisa2012_cor_matrix <- lsasim::pisa2012_q_cormat[c(11:14,19), c(11:14,19)]
+pisa2012_cor_matrix <- lsasim::pisa2012_q_cormat[c(15:18,19), c(15:18,19)]
 print(pisa2012_cor_matrix)
 ```
 
-    ##             ST88Q01    ST88Q02     ST88Q03     ST88Q04     PV1MATH
-    ## ST88Q01  1.00000000  0.4825506 -0.33800998 -0.38529205  0.08013438
-    ## ST88Q02  0.48255064  1.0000000 -0.31299452 -0.42906406  0.17632929
-    ## ST88Q03 -0.33800998 -0.3129945  1.00000000  0.47072970  0.05816648
-    ## ST88Q04 -0.38529205 -0.4290641  0.47072970  1.00000000 -0.01592925
-    ## PV1MATH  0.08013438  0.1763293  0.05816648 -0.01592925  1.00000000
+    ##            ST89Q02    ST89Q03    ST89Q04    ST89Q05     PV1MATH
+    ## ST89Q02  1.0000000  0.5622499  0.4510371 0.63679841 -0.03419140
+    ## ST89Q03  0.5622499  1.0000000  0.4603968 0.47993703 -0.26238202
+    ## ST89Q04  0.4510371  0.4603968  1.0000000 0.62383392 -0.14810388
+    ## ST89Q05  0.6367984  0.4799370  0.6238339 1.00000000  0.04829041
+    ## PV1MATH -0.0341914 -0.2623820 -0.1481039 0.04829041  1.00000000
 
 ``` r
 #==============================================================================#
@@ -139,7 +139,7 @@ for (r in 1:reps) { #replication
     
     #assign blocks to booklets
     pisa2012_math_book_mat <- as.matrix(pisa2012_math_booklet[, -1])
-    pisa_books <- lsasim::booklet_design(item_block_assignment =
+    pisa_books <- lsasim::booklet_design(item_block_assignment = 
                                            pisa_blocks$block_assignment,
                                          book_design = pisa2012_math_book_mat)
     
@@ -175,30 +175,30 @@ for (r in 1:reps) { #replication
     mirt.mod <- mirt::mirt(resp,1, itemtype = 'Rasch', 
                            technical = list( NCYCLES = 500), verbose = F)
     
-    # model 2: fit Rasch and PC models using TAM package
+    # model 2: fit Rasch and PC models using TAM pckage
     tam.mod <- NULL
     tam.mod <- TAM::tam.mml(resp, irtmodel="PCM2")
     
     # model 3: fit Rasch and PC models with latent regressors using TAM package
     
     # latent regressors Y
-    regressors <- pisa_background[,paste0("ST88Q0",1:4)]
-    regressors$ST88Q01.new <- data.frame(psych::dummy.code(regressors$ST88Q01))[,1:3] 
-         #category 4 as reference for ST88Q01 
-    regressors$ST88Q02.new <- data.frame(psych::dummy.code(regressors$ST88Q02))[,1:3] 
-         #category 4 as reference for ST88Q02
-    regressors$ST88Q03.new <- data.frame(psych::dummy.code(regressors$ST88Q03))[,1:3] 
-         #category 4 as reference for ST88Q03 
-    regressors$ST88Q04.new <- data.frame(psych::dummy.code(regressors$ST88Q04))[,1:3]
-         #category 4 as reference for ST88Q04
+    regressors <- pisa_background[,paste0("ST89Q0",2:5)]
+    regressors$ST89Q02.new <- data.frame(psych::dummy.code(regressors$ST89Q02))[,1:3] 
+         #category 4 as reference for ST89Q02 
+    regressors$ST89Q03.new <- data.frame(psych::dummy.code(regressors$ST89Q03))[,1:3] 
+         #category 4 as reference for ST89Q03 
+    regressors$ST89Q04.new <- data.frame(psych::dummy.code(regressors$ST89Q04))[,1:3] 
+         #category 4 as reference for ST89Q04 
+    regressors$ST89Q05.new <- data.frame(psych::dummy.code(regressors$ST89Q05))[,1:3] 
+         #category 4 as reference for ST89Q05
     
-    Y <- cbind(regressors$ST88Q01.new, 
-               regressors$ST88Q02.new, 
-               regressors$ST88Q03.new, 
-               regressors$ST88Q04.new)
+    Y <- cbind(regressors$ST89Q02.new, 
+               regressors$ST89Q03.new, 
+               regressors$ST89Q04.new, 
+               regressors$ST89Q05.new)
     
-    colnames(Y) <- c(paste0("ST88Q01_cat",1:3), paste0("ST88Q02_cat",1:3),
-                     paste0("ST88Q03_cat",1:3), paste0("ST88Q04_cat",1:3))
+    colnames(Y) <- c(paste0("ST89Q02_cat",1:3), paste0("ST89Q03_cat",1:3),
+                     paste0("ST89Q04_cat",1:3), paste0("ST89Q05_cat",1:3))
     
     tam.mod.2 <- NULL
     tam.mod.2 <- TAM::tam.mml(resp, irtmodel="PCM2", Y=Y)
@@ -213,7 +213,7 @@ for (r in 1:reps) { #replication
     pisa_data$tam.reg <- tam.wle(tam.mod.2)$theta  
     
     # summarize background variables (qs), generalized theta, and estimated thetas 
-    FS <- pisa_data[,c("subject", "ST88Q01", "ST88Q02", "ST88Q03", "ST88Q04", 
+    FS <- pisa_data[,c("subject", "ST89Q02", "ST89Q03", "ST89Q04", "ST89Q05", 
                        "PV1MATH", "mirt.eap", "tam.wle", "tam.reg")]
     
     # summarize results
@@ -225,7 +225,7 @@ for (r in 1:reps) { #replication
     results <- rbind(results, person)
     
   }
-}  
+}
 ```
 
  
@@ -234,7 +234,7 @@ Summary:
 
  
 
--   We summarized the group differences based on four background variables (ST88Q01, ST88Q02, ST88Q03, and ST88Q04), which were socred based on 4-point Likert scale. For each variable, we compared the generating theta difference to estimated theta difference between all possible combinations ( 1 vs 2, 1 vs 3, 1 vs 4, 2 vs 3, 2 vs 4, and 3 vs 4).
+-   We summarized the group differences based on four background variables (ST89Q02, ST89Q03, ST89Q04, and ST89Q05), which were socred based on 4-point Likert scale. For each variable, we compared the generating theta difference to estimated theta difference between all possible combinations ( 1 vs 2, 1 vs 3, 1 vs 4, 2 vs 3, 2 vs 4, and 3 vs 4).
 
 -   `theta` stands for the generating theta value, `mirt_EAP` stands for the EAP estimator calibrated by `mirt` package, `tam_WLE` stands for the WLE estimator calibrated by `TAM` package, and `tam_REG` stands for the WLE estimator generated using a model with regressors by `TAM` package.
 
@@ -259,200 +259,200 @@ print(pairs)
 
  
 
--   Group differences by ST88Q01
+-   Group differences by ST89Q02
 
  
 
 ``` r
-ST88Q01.out <- NULL
-ST88Q01.agg <- aggregate(cbind(PV1MATH, mirt.eap, tam.wle, tam.reg) ~ N + ST88Q01 , 
+ST89Q02.out <- NULL
+ST89Q02.agg <- aggregate(cbind(PV1MATH, mirt.eap, tam.wle, tam.reg) ~ N + ST89Q02 , 
                 data=results, mean, na.rm=TRUE)
 
 for (n in c(2000, 4000, 6000)){
   
-  subdata <- ST88Q01.agg [ST88Q01.agg$N==n,]
+  subdata <- ST89Q02.agg [ST89Q02.agg$N==n,]
   
   for (p in 1:nrow(pairs)){
-    ST88Q01 <- NULL
-    ST88Q01$N <- n
-    ST88Q01$GP1 <- pairs[p,1]
-    ST88Q01$GP2 <- pairs[p,1]
-    ST88Q01$true.theta <- round(subdata$PV1MATH[pairs[p,1]] - subdata$PV1MATH[pairs[p,2]],3)
-    ST88Q01$mirt.EAP <- round(subdata$mirt.eap[pairs[p,1]] - subdata$mirt.eap[pairs[p,2]],3)
-    ST88Q01$tam.WLE <- round(subdata$tam.wle[pairs[p,1]] - subdata$tam.wle[pairs[p,2]],3)
-    ST88Q01$tam.REG<- round(subdata$tam.reg[pairs[p,1]] - subdata$tam.reg[pairs[p,2]],3)
-    ST88Q01.out <- rbind(ST88Q01.out, ST88Q01)
+    ST89Q02 <- NULL
+    ST89Q02$N <- n
+    ST89Q02$GP1 <- pairs[p,1]
+    ST89Q02$GP2 <- pairs[p,2]
+    ST89Q02$true.theta <- round(subdata$PV1MATH[pairs[p,1]] - subdata$PV1MATH[pairs[p,2]],3)
+    ST89Q02$mirt.EAP <- round(subdata$mirt.eap[pairs[p,1]] - subdata$mirt.eap[pairs[p,2]],3)
+    ST89Q02$tam.WLE <- round(subdata$tam.wle[pairs[p,1]] - subdata$tam.wle[pairs[p,2]],3)
+    ST89Q02$tam.REG<- round(subdata$tam.reg[pairs[p,1]] - subdata$tam.reg[pairs[p,2]],3)
+    ST89Q02.out <- rbind(ST89Q02.out, ST89Q02)
   }
 }
-print(ST88Q01.out)
+print(ST89Q02.out)
 ```
 
     ##         N    GP1 GP2 true.theta mirt.EAP tam.WLE tam.REG
-    ## ST88Q01 2000 1   1   -0.085     -0.046   -0.061  -0.061 
-    ## ST88Q01 2000 1   1   -0.123     -0.072   -0.092  -0.092 
-    ## ST88Q01 2000 1   1   -0.247     -0.131   -0.166  -0.166 
-    ## ST88Q01 2000 2   2   -0.038     -0.025   -0.031  -0.031 
-    ## ST88Q01 2000 2   2   -0.162     -0.085   -0.105  -0.106 
-    ## ST88Q01 2000 3   3   -0.124     -0.06    -0.074  -0.074 
-    ## ST88Q01 4000 1   1   -0.11      -0.076   -0.097  -0.097 
-    ## ST88Q01 4000 1   1   -0.193     -0.169   -0.209  -0.209 
-    ## ST88Q01 4000 1   1   -0.304     -0.237   -0.289  -0.289 
-    ## ST88Q01 4000 2   2   -0.084     -0.093   -0.113  -0.113 
-    ## ST88Q01 4000 2   2   -0.195     -0.162   -0.192  -0.192 
-    ## ST88Q01 4000 3   3   -0.111     -0.069   -0.08   -0.08  
-    ## ST88Q01 6000 1   1   -0.035     -0.044   -0.055  -0.055 
-    ## ST88Q01 6000 1   1   -0.091     -0.09    -0.11   -0.11  
-    ## ST88Q01 6000 1   1   -0.245     -0.217   -0.269  -0.269 
-    ## ST88Q01 6000 2   2   -0.056     -0.046   -0.055  -0.055 
-    ## ST88Q01 6000 2   2   -0.21      -0.173   -0.214  -0.214 
-    ## ST88Q01 6000 3   3   -0.154     -0.127   -0.159  -0.159
+    ## ST89Q02 2000 1   2   0.057      0.09     0.107   0.108  
+    ## ST89Q02 2000 1   3   0.159      0.118    0.13    0.13   
+    ## ST89Q02 2000 1   4   0.393      0.421    0.534   0.535  
+    ## ST89Q02 2000 2   3   0.102      0.029    0.023   0.022  
+    ## ST89Q02 2000 2   4   0.336      0.331    0.427   0.428  
+    ## ST89Q02 2000 3   4   0.234      0.303    0.404   0.405  
+    ## ST89Q02 4000 1   2   0.011      -0.001   0.002   0.002  
+    ## ST89Q02 4000 1   3   0.038      0.058    0.067   0.067  
+    ## ST89Q02 4000 1   4   0.196      0.228    0.264   0.265  
+    ## ST89Q02 4000 2   3   0.027      0.06     0.066   0.066  
+    ## ST89Q02 4000 2   4   0.185      0.229    0.263   0.263  
+    ## ST89Q02 4000 3   4   0.158      0.169    0.197   0.198  
+    ## ST89Q02 6000 1   2   0.086      0.069    0.083   0.083  
+    ## ST89Q02 6000 1   3   0.084      0.091    0.113   0.113  
+    ## ST89Q02 6000 1   4   -0.049     0.014    0.006   0.006  
+    ## ST89Q02 6000 2   3   -0.002     0.022    0.03    0.03   
+    ## ST89Q02 6000 2   4   -0.135     -0.055   -0.077  -0.077 
+    ## ST89Q02 6000 3   4   -0.134     -0.077   -0.106  -0.107
 
  
 
--   Group differences by ST88Q02
+-   Group differences by ST89Q03
 
  
 
 ``` r
-ST88Q02.out <- NULL
-ST88Q02.agg <- aggregate(cbind(PV1MATH, mirt.eap, tam.wle, tam.reg) ~ N + ST88Q02 , 
+ST89Q03.out <- NULL
+ST89Q03.agg <- aggregate(cbind(PV1MATH, mirt.eap, tam.wle, tam.reg) ~ N + ST89Q03 , 
                 data=results, mean, na.rm=TRUE)
 
 for (n in c(2000, 4000, 6000)){
   
-  subdata <- ST88Q02.agg [ST88Q02.agg$N==n,]
+  subdata <- ST89Q03.agg [ST89Q03.agg$N==n,]
   
   for (p in 1:nrow(pairs)){
-    ST88Q02 <- NULL
-    ST88Q02$N <- n
-    ST88Q02$GP1 <- pairs[p,1]
-    ST88Q02$GP2 <- pairs[p,2]
-    ST88Q02$true.theta <- round(subdata$PV1MATH[pairs[p,1]] - subdata$PV1MATH[pairs[p,2]],3)
-    ST88Q02$mirt.EAP <- round(subdata$mirt.eap[pairs[p,1]] - subdata$mirt.eap[pairs[p,2]],3)
-    ST88Q02$tam.WLE <- round(subdata$tam.wle[pairs[p,1]] - subdata$tam.wle[pairs[p,2]],3)
-    ST88Q02$tam.REG<- round(subdata$tam.reg[pairs[p,1]] - subdata$tam.reg[pairs[p,2]],3)
-    ST88Q02.out <- rbind(ST88Q02.out, ST88Q02)
+    ST89Q03 <- NULL
+    ST89Q03$N <- n
+    ST89Q03$GP1 <- pairs[p,1]
+    ST89Q03$GP2 <- pairs[p,2]
+    ST89Q03$true.theta <- round(subdata$PV1MATH[pairs[p,1]] - subdata$PV1MATH[pairs[p,2]],3)
+    ST89Q03$mirt.EAP <- round(subdata$mirt.eap[pairs[p,1]] - subdata$mirt.eap[pairs[p,2]],3)
+    ST89Q03$tam.WLE <- round(subdata$tam.wle[pairs[p,1]] - subdata$tam.wle[pairs[p,2]],3)
+    ST89Q03$tam.REG<- round(subdata$tam.reg[pairs[p,1]] - subdata$tam.reg[pairs[p,2]],3)
+    ST89Q03.out <- rbind(ST89Q03.out, ST89Q03)
   }
 }
-print(ST88Q02.out)
+print(ST89Q03.out)
 ```
 
     ##         N    GP1 GP2 true.theta mirt.EAP tam.WLE tam.REG
-    ## ST88Q02 2000 1   2   -0.292     -0.238   -0.294  -0.294 
-    ## ST88Q02 2000 1   3   -0.373     -0.276   -0.345  -0.345 
-    ## ST88Q02 2000 1   4   -0.62      -0.478   -0.594  -0.595 
-    ## ST88Q02 2000 2   3   -0.082     -0.039   -0.051  -0.051 
-    ## ST88Q02 2000 2   4   -0.329     -0.241   -0.3    -0.3   
-    ## ST88Q02 2000 3   4   -0.247     -0.202   -0.249  -0.249 
-    ## ST88Q02 4000 1   2   -0.181     -0.1     -0.158  -0.158 
-    ## ST88Q02 4000 1   3   -0.51      -0.395   -0.507  -0.507 
-    ## ST88Q02 4000 1   4   -0.704     -0.552   -0.701  -0.701 
-    ## ST88Q02 4000 2   3   -0.329     -0.295   -0.349  -0.349 
-    ## ST88Q02 4000 2   4   -0.523     -0.451   -0.543  -0.543 
-    ## ST88Q02 4000 3   4   -0.194     -0.157   -0.194  -0.194 
-    ## ST88Q02 6000 1   2   -0.175     -0.108   -0.121  -0.121 
-    ## ST88Q02 6000 1   3   -0.395     -0.271   -0.324  -0.324 
-    ## ST88Q02 6000 1   4   -0.593     -0.436   -0.528  -0.528 
-    ## ST88Q02 6000 2   3   -0.22      -0.163   -0.203  -0.203 
-    ## ST88Q02 6000 2   4   -0.418     -0.329   -0.407  -0.407 
-    ## ST88Q02 6000 3   4   -0.198     -0.165   -0.204  -0.204
+    ## ST89Q03 2000 1   2   0.317      0.238    0.3     0.3    
+    ## ST89Q03 2000 1   3   0.571      0.509    0.634   0.634  
+    ## ST89Q03 2000 1   4   1.015      0.875    1.057   1.057  
+    ## ST89Q03 2000 2   3   0.254      0.271    0.335   0.335  
+    ## ST89Q03 2000 2   4   0.698      0.637    0.757   0.758  
+    ## ST89Q03 2000 3   4   0.443      0.366    0.423   0.423  
+    ## ST89Q03 4000 1   2   0.352      0.26     0.321   0.321  
+    ## ST89Q03 4000 1   3   0.605      0.504    0.623   0.623  
+    ## ST89Q03 4000 1   4   0.664      0.533    0.675   0.675  
+    ## ST89Q03 4000 2   3   0.253      0.244    0.302   0.302  
+    ## ST89Q03 4000 2   4   0.312      0.273    0.354   0.354  
+    ## ST89Q03 4000 3   4   0.059      0.029    0.052   0.052  
+    ## ST89Q03 6000 1   2   0.389      0.307    0.381   0.381  
+    ## ST89Q03 6000 1   3   0.59       0.475    0.595   0.595  
+    ## ST89Q03 6000 1   4   0.646      0.553    0.689   0.689  
+    ## ST89Q03 6000 2   3   0.201      0.168    0.214   0.214  
+    ## ST89Q03 6000 2   4   0.257      0.246    0.308   0.308  
+    ## ST89Q03 6000 3   4   0.055      0.078    0.093   0.094
 
  
 
--   Group differences by ST88Q03
+-   Group differences by ST89Q04
 
  
 
 ``` r
-ST88Q03.out <- NULL
-ST88Q03.agg <- aggregate(cbind(PV1MATH, mirt.eap, tam.wle, tam.reg) ~ N + ST88Q03 , 
+ST89Q04.out <- NULL
+ST89Q04.agg <- aggregate(cbind(PV1MATH, mirt.eap, tam.wle, tam.reg) ~ N + ST89Q04 , 
                 data=results, mean, na.rm=TRUE)
 
 for (n in c(2000, 4000, 6000)){
   
-  subdata <- ST88Q03.agg [ST88Q03.agg$N==n,]
+  subdata <- ST89Q04.agg [ST89Q04.agg$N==n,]
   
   for (p in 1:nrow(pairs)){
-    ST88Q03 <- NULL
-    ST88Q03$N <- n
-    ST88Q03$GP1 <- pairs[p,1]
-    ST88Q03$GP2 <- pairs[p,2]
-    ST88Q03$true.theta <- round(subdata$PV1MATH[pairs[p,1]] - subdata$PV1MATH[pairs[p,2]],3)
-    ST88Q03$mirt.EAP <- round(subdata$mirt.eap[pairs[p,1]] - subdata$mirt.eap[pairs[p,2]],3)
-    ST88Q03$tam.WLE <- round(subdata$tam.wle[pairs[p,1]] - subdata$tam.wle[pairs[p,2]],3)
-    ST88Q03$tam.REG<- round(subdata$tam.reg[pairs[p,1]] - subdata$tam.reg[pairs[p,2]],3)
-    ST88Q03.out <- rbind(ST88Q03.out, ST88Q03)
+    ST89Q04 <- NULL
+    ST89Q04$N <- n
+    ST89Q04$GP1 <- pairs[p,1]
+    ST89Q04$GP2 <- pairs[p,2]
+    ST89Q04$true.theta <- round(subdata$PV1MATH[pairs[p,1]] - subdata$PV1MATH[pairs[p,2]],3)
+    ST89Q04$mirt.EAP <- round(subdata$mirt.eap[pairs[p,1]] - subdata$mirt.eap[pairs[p,2]],3)
+    ST89Q04$tam.WLE <- round(subdata$tam.wle[pairs[p,1]] - subdata$tam.wle[pairs[p,2]],3)
+    ST89Q04$tam.REG<- round(subdata$tam.reg[pairs[p,1]] - subdata$tam.reg[pairs[p,2]],3)
+    ST89Q04.out <- rbind(ST89Q04.out, ST89Q04)
   }
 }
-print(ST88Q03.out)
+print(ST89Q04.out)
 ```
 
     ##         N    GP1 GP2 true.theta mirt.EAP tam.WLE tam.REG
-    ## ST88Q03 2000 1   2   -0.126     -0.1     -0.131  -0.131 
-    ## ST88Q03 2000 1   3   -0.204     -0.168   -0.203  -0.203 
-    ## ST88Q03 2000 1   4   -0.067     -0.042   -0.062  -0.062 
-    ## ST88Q03 2000 2   3   -0.078     -0.068   -0.072  -0.072 
-    ## ST88Q03 2000 2   4   0.059      0.058    0.069   0.069  
-    ## ST88Q03 2000 3   4   0.137      0.126    0.141   0.141  
-    ## ST88Q03 4000 1   2   -0.056     -0.034   -0.047  -0.047 
-    ## ST88Q03 4000 1   3   -0.069     -0.047   -0.06   -0.06  
-    ## ST88Q03 4000 1   4   -0.044     -0.048   -0.049  -0.049 
-    ## ST88Q03 4000 2   3   -0.013     -0.012   -0.013  -0.013 
-    ## ST88Q03 4000 2   4   0.012      -0.014   -0.003  -0.002 
-    ## ST88Q03 4000 3   4   0.024      -0.001   0.011   0.011  
-    ## ST88Q03 6000 1   2   -0.064     -0.04    -0.053  -0.053 
-    ## ST88Q03 6000 1   3   -0.099     -0.046   -0.058  -0.058 
-    ## ST88Q03 6000 1   4   -0.229     -0.158   -0.178  -0.178 
-    ## ST88Q03 6000 2   3   -0.035     -0.006   -0.004  -0.004 
-    ## ST88Q03 6000 2   4   -0.165     -0.118   -0.124  -0.124 
-    ## ST88Q03 6000 3   4   -0.13      -0.112   -0.12   -0.12
+    ## ST89Q04 2000 1   2   0.225      0.203    0.255   0.255  
+    ## ST89Q04 2000 1   3   0.562      0.472    0.548   0.549  
+    ## ST89Q04 2000 1   4   0.556      0.354    0.41    0.41   
+    ## ST89Q04 2000 2   3   0.337      0.269    0.293   0.294  
+    ## ST89Q04 2000 2   4   0.331      0.151    0.155   0.155  
+    ## ST89Q04 2000 3   4   -0.006     -0.118   -0.138  -0.139 
+    ## ST89Q04 4000 1   2   0.282      0.202    0.25    0.25   
+    ## ST89Q04 4000 1   3   0.306      0.218    0.282   0.283  
+    ## ST89Q04 4000 1   4   0.607      0.303    0.373   0.373  
+    ## ST89Q04 4000 2   3   0.024      0.016    0.032   0.032  
+    ## ST89Q04 4000 2   4   0.325      0.101    0.123   0.123  
+    ## ST89Q04 4000 3   4   0.301      0.085    0.09    0.09   
+    ## ST89Q04 6000 1   2   0.207      0.189    0.236   0.236  
+    ## ST89Q04 6000 1   3   0.293      0.325    0.392   0.392  
+    ## ST89Q04 6000 1   4   0.513      0.277    0.389   0.389  
+    ## ST89Q04 6000 2   3   0.086      0.136    0.156   0.156  
+    ## ST89Q04 6000 2   4   0.306      0.087    0.153   0.153  
+    ## ST89Q04 6000 3   4   0.22       -0.048   -0.003  -0.003
 
  
 
--   Group differences by ST88Q04
+-   Group differences by ST89Q05
 
  
 
 ``` r
-ST88Q04.out <- NULL
-ST88Q04.agg <- aggregate(cbind(PV1MATH, mirt.eap, tam.wle, tam.reg) ~ N + ST88Q04 , 
+ST89Q05.out <- NULL
+ST89Q05.agg <- aggregate(cbind(PV1MATH, mirt.eap, tam.wle, tam.reg) ~ N + ST89Q05 , 
                 data=results, mean, na.rm=TRUE)
 
 for (n in c(2000, 4000, 6000)){
   
-  subdata <- ST88Q04.agg [ST88Q04.agg$N==n,]
+  subdata <- ST89Q05.agg [ST89Q05.agg$N==n,]
   
   for (p in 1:nrow(pairs)){
-    ST88Q04 <- NULL
-    ST88Q04$N <- n
-    ST88Q04$GP1 <- pairs[p,1]
-    ST88Q04$GP2 <- pairs[p,2]
-    ST88Q04$true.theta <- round(subdata$PV1MATH[pairs[p,1]] - subdata$PV1MATH[pairs[p,2]],3)
-    ST88Q04$mirt.EAP <- round(subdata$mirt.eap[pairs[p,1]] - subdata$mirt.eap[pairs[p,2]],3)
-    ST88Q04$tam.WLE <- round(subdata$tam.wle[pairs[p,1]] - subdata$tam.wle[pairs[p,2]],3)
-    ST88Q04$tam.REG<- round(subdata$tam.reg[pairs[p,1]] - subdata$tam.reg[pairs[p,2]],3)
-    ST88Q04.out <- rbind(ST88Q04.out, ST88Q04)
+    ST89Q05 <- NULL
+    ST89Q05$N <- n
+    ST89Q05$GP1 <- pairs[p,1]
+    ST89Q05$GP2 <- pairs[p,2]
+    ST89Q05$true.theta <- round(subdata$PV1MATH[pairs[p,1]] - subdata$PV1MATH[pairs[p,2]],3)
+    ST89Q05$mirt.EAP <- round(subdata$mirt.eap[pairs[p,1]] - subdata$mirt.eap[pairs[p,2]],3)
+    ST89Q05$tam.WLE <- round(subdata$tam.wle[pairs[p,1]] - subdata$tam.wle[pairs[p,2]],3)
+    ST89Q05$tam.REG<- round(subdata$tam.reg[pairs[p,1]] - subdata$tam.reg[pairs[p,2]],3)
+    ST89Q05.out <- rbind(ST89Q05.out, ST89Q05)
   }
 }
-print(ST88Q04.out)
+print(ST89Q05.out)
 ```
 
     ##         N    GP1 GP2 true.theta mirt.EAP tam.WLE tam.REG
-    ## ST88Q04 2000 1   2   0.008      0.02     0.027   0.027  
-    ## ST88Q04 2000 1   3   0.08       0.023    0.011   0.011  
-    ## ST88Q04 2000 1   4   0.139      0.114    0.148   0.148  
-    ## ST88Q04 2000 2   3   0.073      0.003    -0.016  -0.016 
-    ## ST88Q04 2000 2   4   0.131      0.094    0.121   0.122  
-    ## ST88Q04 2000 3   4   0.059      0.091    0.137   0.137  
-    ## ST88Q04 4000 1   2   0.013      0.008    0.008   0.008  
-    ## ST88Q04 4000 1   3   0.041      0.089    0.105   0.105  
-    ## ST88Q04 4000 1   4   0.062      0.034    0.047   0.047  
-    ## ST88Q04 4000 2   3   0.028      0.08     0.097   0.097  
-    ## ST88Q04 4000 2   4   0.05       0.026    0.039   0.039  
-    ## ST88Q04 4000 3   4   0.022      -0.054   -0.058  -0.058 
-    ## ST88Q04 6000 1   2   0.047      0.027    0.033   0.033  
-    ## ST88Q04 6000 1   3   0.073      0.035    0.048   0.048  
-    ## ST88Q04 6000 1   4   -0.044     -0.013   0.011   0.011  
-    ## ST88Q04 6000 2   3   0.026      0.008    0.015   0.015  
-    ## ST88Q04 6000 2   4   -0.091     -0.039   -0.022  -0.022 
-    ## ST88Q04 6000 3   4   -0.117     -0.047   -0.036  -0.036
+    ## ST89Q05 2000 1   2   -0.135     -0.082   -0.108  -0.108 
+    ## ST89Q05 2000 1   3   -0.103     -0.02    -0.055  -0.055 
+    ## ST89Q05 2000 1   4   0.28       0.26     0.344   0.344  
+    ## ST89Q05 2000 2   3   0.032      0.062    0.053   0.053  
+    ## ST89Q05 2000 2   4   0.415      0.342    0.452   0.453  
+    ## ST89Q05 2000 3   4   0.383      0.28     0.399   0.399  
+    ## ST89Q05 4000 1   2   -0.098     -0.064   -0.08   -0.08  
+    ## ST89Q05 4000 1   3   -0.094     -0.101   -0.126  -0.126 
+    ## ST89Q05 4000 1   4   0.024      -0.001   -0.022  -0.022 
+    ## ST89Q05 4000 2   3   0.004      -0.037   -0.046  -0.046 
+    ## ST89Q05 4000 2   4   0.122      0.063    0.058   0.058  
+    ## ST89Q05 4000 3   4   0.118      0.1      0.104   0.104  
+    ## ST89Q05 6000 1   2   -0.087     -0.082   -0.104  -0.104 
+    ## ST89Q05 6000 1   3   -0.075     -0.068   -0.08   -0.08  
+    ## ST89Q05 6000 1   4   -0.254     -0.213   -0.26   -0.26  
+    ## ST89Q05 6000 2   3   0.013      0.014    0.024   0.024  
+    ## ST89Q05 6000 2   4   -0.167     -0.131   -0.156  -0.156 
+    ## ST89Q05 6000 3   4   -0.179     -0.145   -0.18   -0.18

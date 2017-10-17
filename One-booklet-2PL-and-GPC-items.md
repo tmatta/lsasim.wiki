@@ -1,17 +1,18 @@
 ------------------------------------------------------------------------
 
-We examined item parameter recovery under the following conditions: 2 (IRT models) x 3 (IRT R packages) x 3 (sample sizes) x 4 (test lengths) x 1 (test booklet)
+We examined item parameter recovery under the following conditions: 2 (IRT models) x 2 (IRT R packages) x 3 (sample sizes) x 4 (test lengths) x 1 (test booklet)
 
 ------------------------------------------------------------------------
 
--   Two types of IRT models were used: Rasch items and partial credit (PC) items
+-   Two types of IRT models were used: 2PL items and generalized partial credit (GPC) items
     -   Item parameters were randomly generated
     -   The bounds of the item difficulty parameter, *b*, are constrained to `b_bounds = (-2, 2)` where -2 is the lowest generating value and 2 is the highest generating value
--   Three IRT R packages were evaluated: `TAM` (version 2.4-9), `mirt` (version 1.25), and `ltm` (version 1.0-0)
--   Three sample sizes were used: 500, 1000, and 5000.
+    -   The bounds of the item discrimination parameter, *a*, are constrained to `a_bounds = (0.75, 1.25)` where 0.75 is the lowest generating value and 1.25 is the highest generating value
+-   Two IRT R packages were evaluated: `TAM` (version 2.4-9) and `mirt` (version 1.25)
+-   Three sample sizes were used: 500, 1000, and 5000
     -   Simulated samples were based on one ability level from distribution N(0, 1)
 -   Four test lengths were used: 40, 60, 80, and 100
--   A single booklet was used.
+-   A single booklet was used
 
 ------------------------------------------------------------------------
 
@@ -20,12 +21,14 @@ We examined item parameter recovery under the following conditions: 2 (IRT model
 ------------------------------------------------------------------------
 
 -   Summary of item parameter recovery:
-    -   `TAM`, `mirt`, and `ltm` demonstrated a similar level of accuracy
-    -   For Rasch items:
-        -   *b*-parameter recovered well, with correlation ranging from 0.996 to 1, with bias ranging from -0.016 to 0.003, and with RMSE ranging from 0.036 to 0.161
-    -   For PC items:
-        -   *b1*-parameter recovered well, with correlation ranging from 0.984 to 0.999, with bias ranging from -0.013 to -0.002, and with RMSE ranging from 0.041 to 0.160
-        -   *b2*-parameter recovered well, with correlation ranging from 0.989 to 0.999, with bias ranging from -0.008 to 0.006, and with RMSE ranging from 0.040 to 0.157
+    -   `TAM` and `mirt` demonstrated a similar level of accuracy
+    -   For 2PL items:
+        -   *b*-parameter recovered well, with correlation ranging from 0.989 to 0.999, with bias ranging from -0.009 to 0.032, and with RMSE ranging from 0.051 to 0.245
+        -   *a*-parameter recovered moderately, with correlation ranging from 0.763 to 0.971, with bias ranging from -0.063 to 0.015, and with RMSE ranging from 0.044 to 0.156
+    -   For GPC items:
+        -   *b1*-parameter recovered well, with correlation ranging from 0.974 to 0.999, with bias ranging from -0.053 to -0.002, and with RMSE ranging from 0.047 to 0.178
+        -   *b2*-parameter recovered well, with correlation ranging from 0.984 to 0.999, with bias ranging from -0.009 to 0.019, and with RMSE ranging from 0.046 to 0.176
+        -   *a*-parameter recovered moderately, with correlation ranging from 0.819 to 0.981, with bias ranging from -0.060 to 0.011, and with RMSE ranging from 0.032 to 0.110
     -   In general:
         -   Sample sizes of 5000 consistently produced the most accurate results
         -   Four levels of test lengths performed very similarly
@@ -47,16 +50,6 @@ if(!require(mirt)){
 if(!require(TAM)){
   install.packages("TAM")
   library(TAM) #version 2.4-9
-}
-
-if(!require(ltm)){
-  install.packages("ltm")
-  library(ltm) #version 1.0-0
-}
-
-if(!require(plyr)){
-  install.packages("plyr")
-  library(plyr) #version 1.8.4
 }
 ```
 
@@ -82,15 +75,20 @@ for (N in N.cond) { #sample size
   
   for (I in I.cond) { #number of total items
     
-    # generate item parameters for Rasch and PC models
-    set.seed(4373) # fix item parameters across replications
-    item_pool <- gen1PL_PC <- lsasim::item_gen(n_1pl = c(I/2, I/2), 
-                                               thresholds = c(1, 2), 
-                                               b_bounds = c(-2, 2))
+    # generate item parameters for 2PL and GPC models
+    set.seed(4374) # fix item parameters across replications
+    item_pool <- gen2PL_GPC <- lsasim::item_gen(n_2pl = c(I/2, I/2), 
+                                                thresholds = c(1, 2), 
+                                                b_bounds = c(-2, 2), 
+                                                a_bounds = c(0.75, 1.25)) 
     
     for (K in K.cond) { #number of booklets
       
       for (r in 1:reps) { #number of replications
+        
+        #------------------------------------------------------------------------------#
+        # Data simulation
+        #------------------------------------------------------------------------------#
         
         set.seed(8088*(r+1))
         
@@ -110,10 +108,11 @@ for (N in N.cond) { #sample size
                                             book_item_design = book_bk1, 
                                             book_prob = NULL)
         
-        # generate item responses
+        # generate item responses 
         cog <- lsasim::response_gen(subject = book_samp$subject, 
                                     item = book_samp$item, 
                                     theta = theta, 
+                                    a_par = item_pool$a,
                                     b_par = item_pool$b,
                                     d_par = list(item_pool$d1,
                                                  item_pool$d2))
@@ -125,97 +124,115 @@ for (N in N.cond) { #sample size
         # Item calibration
         #------------------------------------------------------------------------------#
         
-        # fit Rasch and PC models using mirt package
+        # fit 2PL and GPC models using mirt package
         mirt.mod <- NULL
-        mirt.mod <- mirt::mirt(resp, 1, itemtype = 'Rasch', verbose = F)
+        mirt.mod <- mirt::mirt(resp, 1, 
+                               itemtype = c(rep('2PL', I/2), rep('gpcm', I/2)),
+                               verbose = F)
         
-        # fit Rasch and PC models using TAM package
+        # fit 2PL and GPC models using TAM package
         tam.mod <- NULL
-        tam.mod <- TAM::tam.mml(resp, irtmodel = "PCM2", control = list(maxiter = 200))
-        
-        # fit Rasch and PC models using ltm package
-        ltm.mod <- NULL
-        ltm.mod <- ltm::gpcm(resp, constraint = "rasch", IRT.param=T, 
-                             control = list(iter.qN = 1000))
+        tam.mod <- TAM::tam.mml.2pl(resp, irtmodel = "GPCM", 
+                                    control = list(maxiter = 200))
         
         #------------------------------------------------------------------------------#
         # Item parameter extraction
         #------------------------------------------------------------------------------#
         
-        # extract b, b1, b2 in mirt package
-        #--- Rasch items
-        mirt_b <- coef(mirt.mod, IRTpars = TRUE, simplify=TRUE)$items[ c(1:(I/2)),"b"]
-        #--- PC items
-        mirt_b1 <- coef(mirt.mod, IRTpars = TRUE, simplify=TRUE)$items[ c( (I/2+1) : I),"b1"]
-        mirt_b2 <- coef(mirt.mod, IRTpars = TRUE, simplify=TRUE)$items[ c( (I/2+1) : I),"b2"]
+        # extract item parameters in mirt package
+        mirt.mod.par <- coef(mirt.mod, IRTpars = TRUE, simplify=TRUE)$items
+        mirt.mod.par_2PL <- mirt.mod.par[c(1:I/2),]
+        mirt.mod.par_GPC <-mirt.mod.par[c((1/2*I+1):I),]
+        
+        #--- 2PL items
+        mirt_2PL_b <- mirt.mod.par_2PL[,"b"]
+        mirt_2PL_a <- mirt.mod.par_2PL[,"a"]
+        
+        #--- GPC items
+        mirt_GPC_b1 <- mirt.mod.par_GPC[,"b1"]
+        mirt_GPC_b2 <- mirt.mod.par_GPC[,"b2"]
+        mirt_GPC_a <- mirt.mod.par_GPC[,"a"]
 
-        # convert TAM output into PCM parametrization
-        #--- Rasch items
-        tam_b <- tam.mod$item$xsi.item[ c(1: (I/2))]
-        #--- PC items
-        tam_b1 <- tam.mod$item$AXsi_.Cat1[ c( (I/2+1) : I)]
-        tam_b2 <- ((tam.mod$item$AXsi_.Cat2) - (tam.mod$item$AXsi_.Cat1))[ c( (I/2+1) : I)]
+        # extract item parameters in TAM package
+        tam.mod.par_2PL <- tam.mod$item[c(1:I/2),]
+        tam.mod.par_GPC <- tam.mod$item[c((1/2*I+1):I),]
         
-        # extract Catgr.1 and Catgr.2 in ltm package
-        ltm.mod.par <- plyr::ldply(coef(ltm.mod), rbind)
-        #--- Rasch items
-        ltm_b <-  ltm.mod.par$Catgr.1[ c(1: (I/2))]
-        #--- PC items
-        ltm_b1 <- ltm.mod.par$Catgr.1[ c( (I/2+1) : I)]
-        ltm_b2 <- ltm.mod.par$Catgr.2[ c( (I/2+1) : I)]
+        # convert TAM output into GPCM parametrization
+        #--- 2PL items
+        tam_2PL_b <- tam.mod.par_2PL$AXsi_.Cat1 / tam.mod.par_2PL$B.Cat1.Dim1
+        tam_2PL_a <- tam.mod.par_2PL$B.Cat1.Dim1
         
+        #--- GPC items
+        tam_GPC_b1 <- (tam.mod.par_GPC$AXsi_.Cat1 / tam.mod.par_GPC$B.Cat1.Dim1)
+        tam_GPC_b2 <- (tam.mod.par_GPC$AXsi_.Cat2 / tam.mod.par_GPC$B.Cat1.Dim1) 
+                       -  tam_GPC_b1
+        tam_GPC_a <- tam.mod.par_GPC$B.Cat1.Dim1
+
         #------------------------------------------------------------------------------#
         # Item parameter recovery
         #------------------------------------------------------------------------------#
         
         # summarize results
-        itempars <- data.frame(matrix(c(N, I, K, r), nrow=1))
+        itempars <- data.frame(matrix(c(N, I, K, r), nrow = 1))
         colnames(itempars) <- c("N", "I", "K", "rep")
+
+        # retrieve generated item parameters    
+        #--- 2PL items
+        gen2PL_b <- item_pool[c(1:I/2), "b"]
+        gen2PL_a <- item_pool[c(1:I/2), "a"]
+
+        #--- GPC items
+        genGPC_b1 <- item_pool[c((1/2*I+1):I), "b"] + item_pool[c((1/2*I+1):I), "d1"]
+        genGPC_b2 <- item_pool[c((1/2*I+1):I), "b"] + item_pool[c((1/2*I+1):I), "d2"]
+        genGPC_a <- item_pool[c((1/2*I+1):I), "a"]
         
-        # retrieve generated item parameters        
-        genPC.b1 <- item_pool$b + item_pool$d1
-        genPC.b2 <- item_pool$b + item_pool$d2
+        # calculate corr, bias, RMSE for item parameters from mirt 
+        #--- 2PL items
+        itempars$corr_mirt_2PL_b <- cor( gen2PL_b, mirt_2PL_b)
+        itempars$bias_mirt_2PL_b <- mean( mirt_2PL_b - gen2PL_b)
+        itempars$RMSE_mirt_2PL_b <- sqrt(mean( ( mirt_2PL_b - gen2PL_b)^2 )) 
         
-        # calculate corr, bias, RMSE for item parameters in mirt pacakge
-        itempars$corr_mirt_b <- cor( item_pool$b[ c(1: (I/2))], mirt_b)
-        itempars$bias_mirt_b <- mean( mirt_b - item_pool$b[ c(1: (I/2))] )
-        itempars$RMSE_mirt_b <- sqrt(mean( ( mirt_b - item_pool$b[ c(1: (I/2))])^2 )) 
+        itempars$corr_mirt_2PL_a <- cor( gen2PL_a, mirt_2PL_a)
+        itempars$bias_mirt_2PL_a <- mean( mirt_2PL_a - gen2PL_a)
+        itempars$RMSE_mirt_2PL_a <- sqrt(mean( ( mirt_2PL_a - gen2PL_a)^2 )) 
+
+        #--- GPC items
+        itempars$corr_mirt_GPC_b1 <- cor( genGPC_b1, mirt_GPC_b1)
+        itempars$bias_mirt_GPC_b1 <- mean( mirt_GPC_b1 - genGPC_b1)
+        itempars$RMSE_mirt_GPC_b1 <- sqrt(mean( ( mirt_GPC_b1 - genGPC_b1)^2 )) 
         
-        itempars$corr_mirt_b1 <- cor( item_pool$b1[ c( (I/2+1) : I)], mirt_b1)
-        itempars$bias_mirt_b1 <- mean( mirt_b1 - item_pool$b1[ c( (I/2+1) : I)] )
-        itempars$RMSE_mirt_b1 <- sqrt(mean( ( mirt_b1 - item_pool$b1[ c( (I/2+1) : I)])^2 )) 
+        itempars$corr_mirt_GPC_b2 <- cor( genGPC_b2, mirt_GPC_b2)
+        itempars$bias_mirt_GPC_b2 <- mean( mirt_GPC_b2 - genGPC_b2)
+        itempars$RMSE_mirt_GPC_b2 <- sqrt(mean( ( mirt_GPC_b2 - genGPC_b2)^2 )) 
         
-        itempars$corr_mirt_b2 <- cor( item_pool$b2[ c( (I/2+1) : I)], mirt_b2)
-        itempars$bias_mirt_b2 <- mean( mirt_b2 - item_pool$b2[ c( (I/2+1) : I)] )
-        itempars$RMSE_mirt_b2 <- sqrt(mean( ( mirt_b2 - item_pool$b2[ c( (I/2+1) : I)])^2 )) 
+        itempars$corr_mirt_GPC_a <- cor( genGPC_a, mirt_GPC_a)
+        itempars$bias_mirt_GPC_a <- mean( mirt_GPC_a - genGPC_a)
+        itempars$RMSE_mirt_GPC_a <- sqrt(mean( ( mirt_GPC_a - genGPC_a)^2 )) 
         
-        # calculate corr, bias, RMSE for item parameters in TAM pacakge
-        itempars$corr_tam_b <- cor( item_pool$b[ c(1: (I/2))], tam_b)
-        itempars$bias_tam_b <- mean( tam_b - item_pool$b[ c(1: (I/2))] )
-        itempars$RMSE_tam_b <- sqrt(mean( ( tam_b - item_pool$b[ c(1:(I/2))])^2 )) 
+        # calculate corr, bias, RMSE for item parameters from TAM
+        #--- 2PL items
+        itempars$corr_tam_2PL_b <- cor( gen2PL_b, tam_2PL_b)
+        itempars$bias_tam_2PL_b <- mean( tam_2PL_b - gen2PL_b)
+        itempars$RMSE_tam_2PL_b <- sqrt(mean( ( tam_2PL_b - gen2PL_b)^2 )) 
         
-        itempars$corr_tam_b1 <- cor( item_pool$b1[ c( (I/2+1) : I)], tam_b1)
-        itempars$bias_tam_b1 <- mean( tam_b1 - item_pool$b1[ c( (I/2+1) : I)] )
-        itempars$RMSE_tam_b1 <- sqrt(mean( ( tam_b1 - item_pool$b1[ c( (I/2+1) : I)])^2 )) 
+        itempars$corr_tam_2PL_a <- cor( gen2PL_a, tam_2PL_a)
+        itempars$bias_tam_2PL_a <- mean( tam_2PL_a - gen2PL_a)
+        itempars$RMSE_tam_2PL_a <- sqrt(mean( ( tam_2PL_a - gen2PL_a)^2 )) 
         
-        itempars$corr_tam_b2 <- cor( item_pool$b2[ c( (I/2+1) : I)], tam_b2)
-        itempars$bias_tam_b2 <- mean( tam_b2 - item_pool$b2[ c( (I/2+1) : I)] )
-        itempars$RMSE_tam_b2 <- sqrt(mean( ( tam_b2 - item_pool$b2[ c( (I/2+1) : I)])^2 )) 
+        #--- GPC items
+        itempars$corr_tam_GPC_b1 <- cor( genGPC_b1, tam_GPC_b1)
+        itempars$bias_tam_GPC_b1 <- mean( tam_GPC_b1 - genGPC_b1)
+        itempars$RMSE_tam_GPC_b1 <- sqrt(mean( ( tam_GPC_b1 - genGPC_b1)^2 )) 
         
-        # calculate corr, bias, RMSE for item parameters in ltm pacakge
-        itempars$corr_ltm_b <- cor( item_pool$b[ c(1: (I/2))], ltm_b)
-        itempars$bias_ltm_b <- mean( ltm_b - item_pool$b[ c(1:(I/2))] )
-        itempars$RMSE_ltm_b <- sqrt(mean( ( ltm_b - item_pool$b[ c(1:(I/2))])^2 )) 
+        itempars$corr_tam_GPC_b2 <- cor( genGPC_b2, tam_GPC_b2)
+        itempars$bias_tam_GPC_b2 <- mean( tam_GPC_b2 - genGPC_b2)
+        itempars$RMSE_tam_GPC_b2 <- sqrt(mean( ( tam_GPC_b2 - genGPC_b2)^2 )) 
         
-        itempars$corr_ltm_b1 <- cor( item_pool$b1[ c( (I/2+1) : I)], ltm_b1)
-        itempars$bias_ltm_b1 <- mean( ltm_b1 - item_pool$b1[ c( (I/2+1) : I)] )
-        itempars$RMSE_ltm_b1 <- sqrt(mean( ( ltm_b1 - item_pool$b1[ c( (I/2+1) : I)])^2 )) 
-        
-        itempars$corr_ltm_b2 <- cor( item_pool$b2[ c( (I/2+1) : I)], ltm_b2)
-        itempars$bias_ltm_b2 <- mean( ltm_b2 - item_pool$b2[ c( (I/2+1) : I)] )
-        itempars$RMSE_ltm_b2 <- sqrt(mean( ( ltm_b2 - item_pool$b2[ c( (I/2+1) : I)])^2 )) 
-        
-        # combine results
+        itempars$corr_tam_GPC_a <- cor( genGPC_a, tam_GPC_a)
+        itempars$bias_tam_GPC_a <- mean( tam_GPC_a - genGPC_a)
+        itempars$RMSE_tam_GPC_a <- sqrt(mean( ( tam_GPC_a - genGPC_a)^2 )) 
+         
+        #combine results
         results <- rbind(results, itempars)
         
       }
@@ -231,54 +248,60 @@ for (N in N.cond) { #sample size
  
 
 ``` r
-#--- Rasch items
-mirt_recovery_1PL <- aggregate(cbind(corr_mirt_b, bias_mirt_b, RMSE_mirt_b) ~ N + I, 
+#--- 2PL items
+mirt_recovery_2PL <- aggregate(cbind(corr_mirt_2PL_b, bias_mirt_2PL_b, RMSE_mirt_2PL_b,
+                                     corr_mirt_2PL_a, bias_mirt_2PL_a, RMSE_mirt_2PL_a) 
+                               ~ N + I, 
                             data=results, mean, na.rm=TRUE)
-names(mirt_recovery_1PL) <- c("Sample Size", "Test Length", 
-                              "corr_b", "bias_b", "RMSE_b")
-round(mirt_recovery_1PL, 3)
+names(mirt_recovery_2PL) <- c("Sample Size", "Test Length", 
+                         "corr_b", "bias_b", "RMSE_b", 
+                         "corr_a", "bias_a", "RMSE_a")
+round(mirt_recovery_2PL, 3)
 ```
 
-    ##    Sample Size Test Length corr_b bias_b RMSE_b
-    ## 1          500          40  0.996  0.001  0.115
-    ## 2         1000          40  0.998 -0.008  0.078
-    ## 3         5000          40  1.000 -0.002  0.036
-    ## 4          500          60  0.996 -0.004  0.118
-    ## 5         1000          60  0.998 -0.006  0.082
-    ## 6         5000          60  1.000 -0.001  0.037
-    ## 7          500          80  0.996 -0.006  0.117
-    ## 8         1000          80  0.998 -0.006  0.084
-    ## 9         5000          80  1.000 -0.003  0.038
-    ## 10         500         100  0.996 -0.004  0.120
-    ## 11        1000         100  0.998 -0.008  0.083
-    ## 12        5000         100  1.000 -0.002  0.037
+    ##    Sample Size Test Length corr_b bias_b RMSE_b corr_a bias_a RMSE_a
+    ## 1          500          40  0.990  0.004  0.187  0.763  0.015  0.156
+    ## 2         1000          40  0.995 -0.005  0.125  0.866  0.002  0.105
+    ## 3         5000          40  0.999 -0.004  0.055  0.969  0.000  0.047
+    ## 4          500          60  0.990 -0.009  0.162  0.798  0.010  0.138
+    ## 5         1000          60  0.995 -0.005  0.112  0.879  0.006  0.098
+    ## 6         5000          60  0.999 -0.005  0.051  0.971  0.000  0.044
+    ## 7          500          80  0.990  0.000  0.207  0.786  0.008  0.147
+    ## 8         1000          80  0.995 -0.007  0.137  0.873  0.004  0.101
+    ## 9         5000          80  0.999 -0.002  0.061  0.971 -0.001  0.045
+    ## 10         500         100  0.989  0.001  0.209  0.766  0.013  0.144
+    ## 11        1000         100  0.995 -0.008  0.140  0.858  0.008  0.101
+    ## 12        5000         100  0.999 -0.004  0.063  0.966  0.000  0.045
 
  
 
 ``` r
-#--- PC items
-mirt_recovery_PC <- aggregate(cbind(corr_mirt_b1, bias_mirt_b1, RMSE_mirt_b1,
-                                    corr_mirt_b2, bias_mirt_b2, RMSE_mirt_b2) ~ N + I, 
+#--- GPC items
+mirt_recovery_GPC <- aggregate(cbind(corr_mirt_GPC_b1, bias_mirt_GPC_b1, RMSE_mirt_GPC_b1,
+                                    corr_mirt_GPC_b2, bias_mirt_GPC_b2, RMSE_mirt_GPC_b2,
+                                    corr_mirt_GPC_a, bias_mirt_GPC_a, RMSE_mirt_GPC_a) 
+                               ~ N + I, 
                             data=results, mean, na.rm=TRUE)
-names(mirt_recovery_PC) <- c("Sample Size", "Test Length", 
-                             "corr_b1", "bias_b1", "RMSE_b1",
-                             "corr_b2", "bias_b2", "RMSE_b2")
-round(mirt_recovery_PC, 3)
+names(mirt_recovery_GPC) <- c("Sample Size", "Test Length", 
+                         "corr_b1", "bias_b1", "RMSE_b1", 
+                         "corr_b2", "bias_b2", "RMSE_b2",
+                         "corr_a", "bias_a", "RMSE_a")
+round(mirt_recovery_GPC, 3)
 ```
 
-    ##    Sample Size Test Length corr_b1 bias_b1 RMSE_b1 corr_b2 bias_b2 RMSE_b2
-    ## 1          500          40   0.990  -0.008   0.131   0.992   0.002   0.136
-    ## 2         1000          40   0.995  -0.003   0.091   0.996  -0.004   0.100
-    ## 3         5000          40   0.999  -0.002   0.042   0.999  -0.001   0.043
-    ## 4          500          60   0.987  -0.008   0.138   0.990  -0.002   0.140
-    ## 5         1000          60   0.994  -0.009   0.095   0.995  -0.007   0.094
-    ## 6         5000          60   0.999  -0.002   0.042   0.999  -0.002   0.043
-    ## 7          500          80   0.986  -0.010   0.131   0.989   0.001   0.135
-    ## 8         1000          80   0.993  -0.006   0.092   0.994  -0.006   0.094
-    ## 9         5000          80   0.999  -0.002   0.041   0.999  -0.001   0.042
-    ## 10         500         100   0.984  -0.008   0.135   0.989  -0.004   0.131
-    ## 11        1000         100   0.992  -0.009   0.095   0.994  -0.005   0.093
-    ## 12        5000         100   0.998  -0.004   0.042   0.999  -0.003   0.040
+    ##    Sample Size Test Length corr_b1 bias_b1 RMSE_b1 corr_b2 bias_b2 RMSE_b2 corr_a bias_a RMSE_a
+    ## 1          500          40   0.983  -0.011   0.158   0.988  -0.002   0.163  0.846  0.010  0.110
+    ## 2         1000          40   0.992  -0.004   0.108   0.994  -0.009   0.114  0.907  0.006  0.079
+    ## 3         5000          40   0.998  -0.003   0.049   0.999  -0.003   0.050  0.980  0.001  0.034
+    ## 4          500          60   0.988  -0.003   0.159   0.988  -0.006   0.161  0.827  0.009  0.110
+    ## 5         1000          60   0.993  -0.007   0.113   0.994  -0.004   0.113  0.905  0.005  0.076
+    ## 6         5000          60   0.999  -0.006   0.048   0.999  -0.003   0.049  0.979  0.000  0.034
+    ## 7          500          80   0.980  -0.007   0.148   0.987  -0.004   0.158  0.820  0.011  0.107
+    ## 8         1000          80   0.990  -0.010   0.102   0.994  -0.008   0.108  0.895  0.006  0.074
+    ## 9         5000          80   0.998  -0.005   0.047   0.999  -0.004   0.048  0.976  0.000  0.033
+    ## 10         500         100   0.974  -0.008   0.151   0.984  -0.008   0.149  0.836  0.011  0.107
+    ## 11        1000         100   0.987  -0.011   0.106   0.992  -0.009   0.105  0.910  0.005  0.074
+    ## 12        5000         100   0.997  -0.005   0.047   0.998  -0.005   0.046  0.981  0.001  0.032
 
  
 
@@ -287,107 +310,57 @@ round(mirt_recovery_PC, 3)
  
 
 ``` r
-#--- Rasch items
-tam_recovery_1PL <- aggregate(cbind(corr_tam_b, bias_tam_b, RMSE_tam_b) ~ N + I, 
-                              data=results, mean, na.rm=TRUE)
-names(tam_recovery_1PL) <- c("Sample Size", "Test Length", 
-                              "corr_b", "bias_b", "RMSE_b")
-round(tam_recovery_1PL, 3)
-```
-
-    ##    Sample Size Test Length corr_b bias_b RMSE_b
-    ## 1          500          40  0.996  0.001  0.116
-    ## 2         1000          40  0.998 -0.007  0.078
-    ## 3         5000          40  1.000 -0.002  0.036
-    ## 4          500          60  0.996  0.000  0.124
-    ## 5         1000          60  0.998 -0.004  0.085
-    ## 6         5000          60  1.000 -0.002  0.038
-    ## 7          500          80  0.996 -0.004  0.135
-    ## 8         1000          80  0.998 -0.010  0.095
-    ## 9         5000          80  1.000 -0.004  0.042
-    ## 10         500         100  0.996 -0.006  0.148
-    ## 11        1000         100  0.998  0.001  0.111
-    ## 12        5000         100  1.000  0.000  0.048
-
- 
-
-``` r
-#--- PC items
-tam_recovery_PC <- aggregate(cbind(corr_tam_b1, bias_tam_b1, RMSE_tam_b1,
-                                   corr_tam_b2, bias_tam_b2, RMSE_tam_b2) ~ N + I, 
-                             data=results, mean, na.rm=TRUE)
-names(tam_recovery_PC) <- c("Sample Size", "Test Length", 
-                             "corr_b1", "bias_b1", "RMSE_b1",
-                             "corr_b2", "bias_b2", "RMSE_b2")
-round(tam_recovery_PC, 3)
-```
-
-    ##    Sample Size Test Length corr_b1 bias_b1 RMSE_b1 corr_b2 bias_b2 RMSE_b2
-    ## 1          500          40   0.990  -0.008   0.132   0.992   0.002   0.137
-    ## 2         1000          40   0.995  -0.003   0.091   0.996  -0.003   0.100
-    ## 3         5000          40   0.999  -0.002   0.042   0.999  -0.001   0.043
-    ## 4          500          60   0.987  -0.006   0.145   0.990   0.003   0.146
-    ## 5         1000          60   0.994  -0.007   0.097   0.995  -0.004   0.097
-    ## 6         5000          60   0.999  -0.003   0.043   0.999  -0.001   0.044
-    ## 7          500          80   0.986  -0.010   0.145   0.989   0.005   0.150
-    ## 8         1000          80   0.993  -0.011   0.102   0.994  -0.008   0.103
-    ## 9         5000          80   0.999  -0.005   0.045   0.999   0.000   0.046
-    ## 10         500         100   0.984  -0.013   0.160   0.989  -0.003   0.157
-    ## 11        1000         100   0.992  -0.003   0.122   0.994   0.006   0.119
-    ## 12        5000         100   0.998  -0.005   0.052   0.999   0.003   0.051
-
- 
-
--   Correlation, bias, and RMSE for item parameter recovery in `ltm` package
-
- 
-
-``` r
-#--- Rasch items
-ltm_recovery_1PL <- aggregate(cbind(corr_ltm_b, bias_ltm_b, RMSE_ltm_b) ~ N + I, 
+#--- 2PL items
+tam_recovery_2PL <- aggregate(cbind(corr_tam_2PL_b, bias_tam_2PL_b, RMSE_tam_2PL_b,
+                                     corr_tam_2PL_a, bias_tam_2PL_a, RMSE_tam_2PL_a) 
+                              ~ N + I, 
                                data=results, mean, na.rm=TRUE)
-names(ltm_recovery_1PL) <- c("Sample Size", "Test Length", 
-                              "corr_b", "bias_b", "RMSE_b")
-round(ltm_recovery_1PL, 3)
+names(tam_recovery_2PL) <- c("Sample Size", "Test Length", 
+                         "corr_b", "bias_b", "RMSE_b", 
+                         "corr_a", "bias_a", "RMSE_a")
+round(tam_recovery_2PL, 3)
 ```
 
-    ##    Sample Size Test Length corr_b bias_b RMSE_b
-    ## 1          500          40  0.996 -0.002  0.118
-    ## 2         1000          40  0.998 -0.007  0.079
-    ## 3         5000          40  1.000 -0.004  0.037
-    ## 4          500          60  0.996 -0.003  0.132
-    ## 5         1000          60  0.998 -0.003  0.092
-    ## 6         5000          60  1.000 -0.001  0.040
-    ## 7          500          80  0.996 -0.013  0.144
-    ## 8         1000          80  0.998 -0.007  0.109
-    ## 9         5000          80  1.000 -0.002  0.049
-    ## 10         500         100  0.996 -0.016  0.161
-    ## 11        1000         100  0.998  0.003  0.117
-    ## 12        5000         100  1.000  0.000  0.056
+    ##    Sample Size Test Length corr_b bias_b RMSE_b corr_a bias_a RMSE_a
+    ## 1          500          40  0.990  0.007  0.187  0.763  0.013  0.155
+    ## 2         1000          40  0.995 -0.003  0.126  0.866  0.000  0.105
+    ## 3         5000          40  0.999 -0.001  0.055  0.969 -0.003  0.047
+    ## 4          500          60  0.990 -0.005  0.171  0.798 -0.005  0.135
+    ## 5         1000          60  0.995 -0.002  0.115  0.879 -0.006  0.096
+    ## 6         5000          60  0.999 -0.002  0.055  0.971 -0.016  0.046
+    ## 7          500          80  0.990  0.015  0.228  0.785 -0.023  0.144
+    ## 8         1000          80  0.995  0.002  0.154  0.873 -0.028  0.101
+    ## 9         5000          80  0.999  0.003  0.081  0.971 -0.035  0.055
+    ## 10         500         100  0.989  0.032  0.245  0.764 -0.039  0.142
+    ## 11        1000         100  0.995  0.008  0.178  0.857 -0.051  0.108
+    ## 12        5000         100  0.999  0.019  0.111  0.965 -0.063  0.076
 
  
 
 ``` r
-#--- PC items
-ltm_recovery_PC <- aggregate(cbind(corr_ltm_b1, bias_ltm_b1, RMSE_ltm_b1,
-                                    corr_ltm_b2, bias_ltm_b2, RMSE_ltm_b2) ~ N + I, 
-                              data=results, mean, na.rm=TRUE)
-names(ltm_recovery_PC) <- c("Sample Size", "Test Length", 
-                             "corr_b1", "bias_b1", "RMSE_b1",
-                             "corr_b2", "bias_b2", "RMSE_b2")
-round(ltm_recovery_PC, 3)
+#--- GPC items
+tam_recovery_GPC <- aggregate(cbind(corr_tam_GPC_b1, bias_tam_GPC_b1, RMSE_tam_GPC_b1,
+                                     corr_tam_GPC_b2, bias_tam_GPC_b2, RMSE_tam_GPC_b2,
+                                     corr_tam_GPC_a, bias_tam_GPC_a, RMSE_tam_GPC_a) 
+                              ~ N + I, 
+                               data=results, mean, na.rm=TRUE)
+names(tam_recovery_GPC) <- c("Sample Size", "Test Length", 
+                         "corr_b1", "bias_b1", "RMSE_b1", 
+                         "corr_b2", "bias_b2", "RMSE_b2",
+                         "corr_a", "bias_a", "RMSE_a")
+round(tam_recovery_GPC, 3)
 ```
 
-    ##    Sample Size Test Length corr_b1 bias_b1 RMSE_b1 corr_b2 bias_b2 RMSE_b2
-    ## 1          500          40   0.990  -0.010   0.133   0.992  -0.001   0.139
-    ## 2         1000          40   0.995  -0.003   0.091   0.996  -0.003   0.100
-    ## 3         5000          40   0.999  -0.004   0.042   0.999  -0.003   0.044
-    ## 4          500          60   0.987  -0.009   0.152   0.990   0.000   0.153
-    ## 5         1000          60   0.994  -0.008   0.103   0.995  -0.002   0.102
-    ## 6         5000          60   0.999  -0.004   0.045   0.999   0.001   0.046
-    ## 7          500          80   0.986  -0.020   0.155   0.989  -0.002   0.159
-    ## 8         1000          80   0.993  -0.010   0.116   0.994  -0.003   0.115
-    ## 9         5000          80   0.999  -0.005   0.052   0.999   0.004   0.053
-    ## 10         500         100   0.984  -0.026   0.172   0.989  -0.012   0.169
-    ## 11        1000         100   0.992  -0.004   0.128   0.994   0.010   0.125
-    ## 12        5000         100   0.998  -0.008   0.060   0.999   0.005   0.059
+    ##    Sample Size Test Length corr_b1 bias_b1 RMSE_b1 corr_b2 bias_b2 RMSE_b2 corr_a bias_a RMSE_a
+    ## 1          500          40   0.983  -0.009   0.158   0.988   0.001   0.165  0.845  0.008  0.109
+    ## 2         1000          40   0.992  -0.003   0.108   0.994  -0.007   0.115  0.907  0.003  0.078
+    ## 3         5000          40   0.998  -0.002   0.049   0.999  -0.001   0.050  0.980 -0.001  0.034
+    ## 4          500          60   0.988  -0.005   0.169   0.988   0.003   0.168  0.827 -0.005  0.107
+    ## 5         1000          60   0.993  -0.009   0.116   0.994   0.004   0.115  0.904 -0.007  0.075
+    ## 6         5000          60   0.999  -0.009   0.052   0.999   0.006   0.053  0.979 -0.015  0.036
+    ## 7          500          80   0.980  -0.012   0.166   0.987   0.019   0.175  0.819 -0.019  0.105
+    ## 8         1000          80   0.990  -0.022   0.115   0.994   0.009   0.121  0.895 -0.027  0.076
+    ## 9         5000          80   0.998  -0.023   0.059   0.999   0.009   0.061  0.976 -0.033  0.046
+    ## 10         500         100   0.974  -0.029   0.178   0.984   0.017   0.176  0.834 -0.040  0.108
+    ## 11        1000         100   0.987  -0.053   0.141   0.992   0.002   0.135  0.909 -0.052  0.087
+    ## 12        5000         100   0.997  -0.045   0.080   0.998   0.012   0.074  0.980 -0.060  0.067
