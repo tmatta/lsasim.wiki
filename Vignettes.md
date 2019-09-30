@@ -13,5 +13,7 @@
 [Multiple groups with equal and unequal item parameters](https://github.com/tmatta/lsasim/wiki/Multiple-groups-with-equal-and-unequal-item-parameters) by Yuan-Ling Liaw
 
 [Background questionnaire generation](https://github.com/tmatta/lsasim/wiki/Background-questionnaire-generation) by Yuan-Ling Liaw and Waldir Leoncio
+
 [Understanding the elements in output](https://github.com/tmatta/lsasim/wiki/Understanding-the-elements-in-output) by Yuan-Ling Liaw and Waldir Leoncio
+
 [Retrieving regression coefficients](https://github.com/tmatta/lsasim/wiki/Retrieving-regression-coefficients) by Yuan-Ling Liaw and Waldir Leoncio
