@@ -33,3 +33,7 @@ We tested the following conditions:
     * [PISA 2012 design, background questions (ST89) as latent regressors](https://github.com/tmatta/lsasim/wiki/PISA-2012-design-background-questions-(ST89)-as-latent-regressors)
     * [Two groups’ distributions recovery](https://github.com/tmatta/lsasim/wiki/Two-groups-distributions-recovery)
     * [Nine groups’ distributions recovery](https://github.com/tmatta/lsasim/wiki/Nine-groups-distributions-recovery)
+
+The current development version of lsasim (> 2.0.0) is currently going through a testing phase regarding the calculation of sampling weights. A tutorial for helping with the testing is available in the link below; all contributions are welcome.
+
+- https://github.com/tmatta/lsasim/wiki/Testing-sampling-weights-on-lsasim
