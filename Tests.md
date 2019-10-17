@@ -36,4 +36,5 @@ We tested the following conditions:
 
 The current development version of lsasim (> 2.0.0) is currently going through a testing phase regarding the calculation of sampling weights. A tutorial for helping with the testing is available in the link below; all contributions are welcome.
 
-- https://github.com/tmatta/lsasim/wiki/Testing-sampling-weights-on-lsasim
+- [Testing sampling weights on lsasim
+](https://github.com/tmatta/lsasim/wiki/Testing-sampling-weights-on-lsasim)
