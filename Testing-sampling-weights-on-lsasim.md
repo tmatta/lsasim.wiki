@@ -120,8 +120,8 @@ Next, we use the `install_github` function to install the development
 version of lsasim locally. There are actually two versions to choose
 from:
 
-1.  The recommended version, 2.0.0.9103 (older, but more stable and with
-    results comparable to this document)
+1.  **The recommended version, 2.0.0.9103 (older, but more stable and with**
+    **results comparable to this document)**
 2.  The bleeding edge version (newer, but less stable and with results
     that will differ from this document even with equal seeds)
 
@@ -134,6 +134,8 @@ The bleeding edge version (&gt; 2.0.0.9103) is available by simply
 changing the `ref` argument:
 
     remotes::install_github("tmatta/lsasim", ref="develop")
+
+**Note: Installing the version from the develop branch will result in more features but results that are different from the ones shown in this document. If you would like to reproduce the results shown here, you must install version 2.0.0.9103.**
 
 After issuing `install_github`, R will tell the user it is checking,
 preparing, excuting and testing the installation of lsasim. **The most
